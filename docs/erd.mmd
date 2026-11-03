@@ -1,0 +1,109 @@
+erDiagram
+    users ||--o{ orders : "đặt"
+    users ||--o{ reviews : "viết"
+    users ||--o{ wishlists : "lưu"
+    users ||--o{ posts : "đăng"
+    users ||--o{ order_histories : "xử lý"
+    categories ||--o{ products : "chứa"
+    brands ||--o{ products : "sản xuất"
+    products ||--|{ product_variants : "có phiên bản x màu"
+    products ||--o{ product_images : "có ảnh"
+    products ||--o{ product_specs : "có thông số"
+    products ||--o{ reviews : "được đánh giá"
+    products ||--o{ wishlists : "được thích"
+    products ||--o{ flash_sale_items : "tham gia"
+    flash_sales ||--|{ flash_sale_items : "gồm"
+    orders ||--|{ order_items : "gồm"
+    orders ||--|{ order_histories : "lịch sử"
+    product_variants ||--o{ order_items : "được mua"
+    flash_sale_items ||--o{ order_items : "giá sốc"
+    coupons ||--o{ orders : "áp dụng (theo mã)"
+
+    users { int id PK
+        string email UK
+        string password "bcrypt"
+        enum role "admin|staff|customer"
+        bool status }
+    categories { int id PK
+        string slug UK
+        string icon }
+    brands { int id PK
+        string slug UK
+        string logo
+        string color }
+    products { int id PK
+        int category_id FK
+        int brand_id FK
+        string slug UK
+        int price "tổng hợp từ biến thể"
+        int sale_price
+        int stock
+        int sold
+        text promotions }
+    product_variants { int id PK
+        int product_id FK
+        string version "256GB"
+        string color "Titan Xanh"
+        int price
+        int sale_price
+        int stock }
+    product_images { int id PK
+        int product_id FK
+        bool is_primary }
+    product_specs { int id PK
+        int product_id FK
+        string spec_group
+        string name
+        string value }
+    flash_sales { int id PK
+        datetime starts_at
+        datetime ends_at
+        time daily_start
+        time daily_end }
+    flash_sale_items { int id PK
+        int flash_sale_id FK
+        int product_id FK
+        int discount_percent
+        int quantity
+        int sold }
+    coupons { int id PK
+        string code UK
+        enum type "percent|fixed"
+        int value
+        int min_order
+        int usage_limit
+        int used_count }
+    orders { int id PK
+        string code UK
+        int user_id FK
+        enum delivery_method
+        int subtotal
+        int discount
+        string coupon_code
+        int total
+        enum status }
+    order_items { int id PK
+        int order_id FK
+        int variant_id FK
+        int flash_item_id FK
+        string variant_label
+        int price "giá lúc mua"
+        int quantity }
+    order_histories { int id PK
+        int order_id FK
+        string status
+        string note }
+    reviews { int id PK
+        int product_id FK
+        int user_id FK
+        int rating }
+    wishlists { int user_id PK
+        int product_id PK }
+    banners { int id PK
+        enum position "hero|side|promo" }
+    posts { int id PK
+        string slug UK
+        string topic
+        enum status }
+    contacts { int id PK
+        bool is_read }
