@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Slide Form Builder – VoltShop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#0057ff;--blue-dark:#003cc5;--blue-light:#eff6ff;
+  --slate:#f8fafc;--border:#e2e8f0;--text:#0f172a;--muted:#64748b;
+  --green:#059669;--red:#ef4444;--orange:#ea580c;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Be Vietnam Pro',sans-serif;background:#f1f5f9;color:var(--text);min-height:100vh;}
+
+/* ── TOP BAR ── */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:white;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 32px;height:64px;
+  box-shadow:0 2px 8px rgba(0,0,0,.04);
+}
+.topbar-left{display:flex;align-items:center;gap:14px}
+.logo{font-family:'Chakra Petch',sans-serif;font-size:22px;font-weight:700;
+  background:linear-gradient(135deg,var(--blue),#00c6ff);-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text}
+.topbar-title{font-size:14px;color:var(--muted);font-weight:500;}
+.slide-badge{
+  background:var(--blue-light);color:var(--blue);
+  font-family:'Chakra Petch',sans-serif;font-size:13px;font-weight:700;
+  padding:4px 12px;border-radius:100px;border:1px solid #bfdbfe;
+}
+.topbar-right{display:flex;gap:10px;align-items:center}
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:9px 18px;border-radius:10px;font-size:13px;font-weight:600;
+  border:none;cursor:pointer;transition:all .18s;white-space:nowrap;
+}
+.btn-outline{background:white;border:1px solid var(--border);color:var(--text);}
+.btn-outline:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-light);}
+.btn-primary{background:var(--blue);color:white;}
+.btn-primary:hover{background:var(--blue-dark);transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,87,255,.3);}
+.btn-green{background:var(--green);color:white;}
+.btn-green:hover{background:#047857;transform:translateY(-1px);box-shadow:0 4px 12px rgba(5,150,105,.3);}
+.btn-danger{background:#fee2e2;color:var(--red);border:1px solid #fecaca;}
+.btn-danger:hover{background:#fecaca;}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:8px;}
+
+/* ── META SECTION ── */
+.container{max-width:860px;margin:0 auto;padding:32px 24px 100px;}
+.meta-card{
+  background:white;border-radius:16px;border:1px solid var(--border);
+  padding:28px 32px;margin-bottom:24px;
+  box-shadow:0 2px 8px rgba(0,0,0,.04);
+}
+.meta-card h2{font-family:'Chakra Petch',sans-serif;font-size:18px;color:var(--text);margin-bottom:20px;
+  display:flex;align-items:center;gap:10px;}
+.meta-card h2 .icon{width:32px;height:32px;border-radius:8px;background:var(--blue-light);
+  display:flex;align-items:center;justify-content:center;font-size:16px;}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.form-row.full{grid-template-columns:1fr;}
+.form-group{display:flex;flex-direction:column;gap:6px;}
+label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;}
+input[type=text],input[type=number],select,textarea{
+  width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:10px;
+  font-family:'Be Vietnam Pro',sans-serif;font-size:14px;color:var(--text);
+  background:var(--slate);transition:border .15s,box-shadow .15s;
+  outline:none;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--blue);background:white;
+  box-shadow:0 0 0 3px rgba(0,87,255,.12);
+}
+textarea{resize:vertical;min-height:80px;line-height:1.6;}
+input::placeholder,textarea::placeholder{color:#cbd5e1;}
+
+/* ── SLIDE CARDS ── */
+.slides-header{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;
+}
+.slides-label{font-family:'Chakra Petch',sans-serif;font-size:14px;font-weight:700;color:var(--text);}
+
+.slide-card{
+  background:white;border-radius:16px;border:1px solid var(--border);
+  margin-bottom:16px;overflow:hidden;
+  box-shadow:0 2px 8px rgba(0,0,0,.04);
+  transition:box-shadow .2s,border-color .2s;
+}
+.slide-card:hover{border-color:#bfdbfe;box-shadow:0 4px 20px rgba(0,87,255,.08);}
+.slide-card.collapsed .slide-body{display:none;}
+
+.slide-head{
+  display:flex;align-items:center;gap:12px;padding:16px 20px;
+  cursor:pointer;user-select:none;
+  border-bottom:1px solid var(--border);
+  background:var(--slate);
+}
+.slide-head:hover{background:#f0f4ff;}
+.slide-num-pill{
+  width:32px;height:32px;border-radius:8px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--blue),#00c6ff);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Chakra Petch',sans-serif;font-size:13px;font-weight:700;color:white;
+}
+.slide-head-info{flex:1;}
+.slide-head-title{font-size:14px;font-weight:700;color:var(--text);}
+.slide-head-subtitle{font-size:12px;color:var(--muted);margin-top:2px;}
+.slide-head-actions{display:flex;gap:6px;align-items:center;}
+.type-pill{
+  padding:3px 10px;border-radius:100px;font-size:11px;font-weight:600;
+}
+.type-cover{background:#dbeafe;color:#1d4ed8;}
+.type-section{background:#ede9fe;color:#6d28d9;}
+.type-content{background:#dcfce7;color:#15803d;}
+.type-image{background:#ffedd5;color:#c2410c;}
+.toggle-icon{font-size:16px;color:var(--muted);transition:transform .2s;}
+.slide-card:not(.collapsed) .toggle-icon{transform:rotate(180deg);}
+
+.slide-body{padding:20px 24px;display:flex;flex-direction:column;gap:14px;}
+.inline-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+
+/* bullets editor */
+.bullets-editor{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--slate);}
+.bullets-toolbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 12px;border-bottom:1px solid var(--border);background:white;
+}
+.bullets-label{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;}
+.bullet-item{
+  display:flex;align-items:center;gap:8px;padding:7px 12px;
+  border-bottom:1px solid var(--border);
+}
+.bullet-item:last-child{border-bottom:none;}
+.bullet-dot{color:var(--blue);font-size:16px;flex-shrink:0;}
+.bullet-input{
+  flex:1;border:none;background:transparent;font-family:'Be Vietnam Pro',sans-serif;
+  font-size:13px;color:var(--text);outline:none;
+}
+.bullet-remove{
+  width:22px;height:22px;border-radius:6px;border:none;background:#fee2e2;
+  color:var(--red);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity .15s;flex-shrink:0;
+}
+.bullet-item:hover .bullet-remove{opacity:1;}
+.add-bullet-btn{
+  display:flex;align-items:center;gap:6px;padding:8px 12px;
+  font-size:12px;font-weight:600;color:var(--blue);cursor:pointer;
+  background:transparent;border:none;border-top:1px solid var(--border);width:100%;
+}
+.add-bullet-btn:hover{background:#eff6ff;}
+
+/* ── EXPORT PANEL ── */
+.export-panel{
+  position:fixed;bottom:0;left:0;right:0;
+  background:white;border-top:1px solid var(--border);
+  padding:16px 32px;display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 -4px 20px rgba(0,0,0,.06);z-index:40;
+}
+.export-info{font-size:13px;color:var(--muted);}
+.export-info strong{color:var(--text);}
+.export-actions{display:flex;gap:10px;}
+
+/* ── JSON MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);
+  z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;
+}
+.modal-overlay.hidden{display:none;}
+.modal{
+  background:white;border-radius:20px;width:100%;max-width:720px;max-height:85vh;
+  display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 24px 64px rgba(0,0,0,.2);
+}
+.modal-head{
+  padding:20px 24px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.modal-head h3{font-family:'Chakra Petch',sans-serif;font-size:18px;}
+.modal-close{
+  width:36px;height:36px;border-radius:10px;border:1px solid var(--border);
+  background:white;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;
+}
+.modal-close:hover{background:#fee2e2;color:var(--red);border-color:#fecaca;}
+.modal-body{flex:1;overflow:auto;padding:20px 24px;}
+.json-output{
+  font-family:'Courier New',monospace;font-size:12px;line-height:1.7;
+  background:#0f172a;color:#e2e8f0;border-radius:12px;padding:20px;
+  overflow:auto;white-space:pre;max-height:400px;
+}
+.json-output .key{color:#60a5fa;}
+.modal-foot{
+  padding:16px 24px;border-top:1px solid var(--border);
+  display:flex;gap:10px;justify-content:flex-end;
+}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;top:80px;right:24px;z-index:200;
+  background:#0f172a;color:white;padding:12px 20px;border-radius:12px;
+  font-size:13px;font-weight:600;
+  transform:translateX(120%);transition:transform .3s;
+  display:flex;align-items:center;gap:10px;
+}
+.toast.show{transform:translateX(0);}
+
+/* ── EMPTY STATE ── */
+.empty-state{
+  text-align:center;padding:48px 24px;
+  background:white;border-radius:16px;border:2px dashed var(--border);
+}
+.empty-state .icon{font-size:48px;margin-bottom:16px;}
+.empty-state p{color:var(--muted);font-size:14px;margin-bottom:20px;}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="topbar-left">
+    <span class="logo">VoltShop</span>
+    <span class="topbar-title">Slide Form Builder</span>
+    <span class="slide-badge" id="badge">0 slides</span>
+  </div>
+  <div class="topbar-right">
+    <button class="btn btn-outline" onclick="loadDemo()">📂 Demo mẫu</button>
+    <button class="btn btn-outline" onclick="clearAll()">🗑️ Xóa tất cả</button>
+    <button class="btn btn-primary" onclick="addSlide()">＋ Thêm slide</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- META INFO -->
+  <div class="meta-card">
+    <h2><span class="icon">📋</span> Thông tin chung</h2>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Tiêu đề bài thuyết trình</label>
+        <input type="text" id="meta-title" placeholder="VoltShop – Báo cáo đồ án Lập trình Web"/>
+      </div>
+      <div class="form-group">
+        <label>Môn học / Sự kiện</label>
+        <input type="text" id="meta-subject" placeholder="Lập trình Web – HK1 2024–2025"/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nhóm / Tác giả</label>
+        <input type="text" id="meta-author" placeholder="Nhóm 5 – Lớp DHKTPM17A"/>
+      </div>
+      <div class="form-group">
+        <label>Ngày báo cáo</label>
+        <input type="text" id="meta-date" placeholder="18/11/2026"/>
+      </div>
+    </div>
+    <div class="form-row full">
+      <div class="form-group">
+        <label>Mô tả ngắn</label>
+        <textarea id="meta-desc" rows="2" placeholder="Mô tả tổng quan về dự án, mục tiêu, phạm vi..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDES -->
+  <div class="slides-header">
+    <span class="slides-label">📑 Danh sách slide</span>
+    <button class="btn btn-primary btn-sm" onclick="addSlide()">＋ Thêm slide</button>
+  </div>
+
+  <div id="slides-container">
+    <div class="empty-state" id="empty-state">
+      <div class="icon">🗂️</div>
+      <p>Chưa có slide nào. Bấm <strong>+ Thêm slide</strong> để bắt đầu,<br/>hoặc <strong>Demo mẫu</strong> để xem ví dụ.</p>
+      <button class="btn btn-primary" onclick="addSlide()">＋ Thêm slide đầu tiên</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- EXPORT BAR -->
+<div class="export-panel">
+  <div class="export-info">
+    Tổng: <strong id="total-slides">0</strong> slide &nbsp;·&nbsp;
+    Dữ liệu sẵn sàng để đưa vào <strong>ML Notebook</strong>
+  </div>
+  <div class="export-actions">
+    <button class="btn btn-outline" onclick="previewJSON()">👁️ Xem JSON</button>
+    <button class="btn btn-green" onclick="exportJSON()">⬇️ Tải JSON</button>
+  </div>
+</div>
+
+<!-- JSON MODAL -->
+<div class="modal-overlay hidden" id="json-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>📄 JSON Export</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">
+        Copy đoạn JSON này rồi dán vào ML Notebook / Google Colab để xử lý tạo slide tự động.
+      </p>
+      <pre class="json-output" id="json-content"></pre>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="copyJSON()">📋 Copy JSON</button>
+      <button class="btn btn-green" onclick="exportJSON()">⬇️ Tải file .json</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Đã copy!</div>
+
+<script>
+let slides = [];
+let idCounter = 0;
+
+const SLIDE_TYPES = {
+  cover: { label: 'Bìa', cls: 'type-cover' },
+  section: { label: 'Chương', cls: 'type-section' },
+  content: { label: 'Nội dung', cls: 'type-content' },
+  image: { label: 'Hình ảnh', cls: 'type-image' }
+};
+
+/* ── CREATE SLIDE ── */
+function addSlide(data = {}) {
+  const id = ++idCounter;
+  const slide = {
+    id,
+    type: data.type || 'content',
+    title: data.title || '',
+    subtitle: data.subtitle || '',
+    bullets: data.bullets || [''],
+    image_url: data.image_url || '',
+    image_caption: data.image_caption || '',
+    notes: data.notes || ''
+  };
+  slides.push(slide);
+  renderSlide(slide);
+  updateBadge();
+  document.getElementById('empty-state').style.display = 'none';
+}
+
+function renderSlide(slide) {
+  const container = document.getElementById('slides-container');
+  const idx = slides.findIndex(s => s.id === slide.id);
+  const num = idx + 1;
+  const typeInfo = SLIDE_TYPES[slide.type] || SLIDE_TYPES.content;
+
+  const card = document.createElement('div');
+  card.className = 'slide-card';
+  card.id = `slide-card-${slide.id}`;
+  card.innerHTML = `
+    <div class="slide-head" onclick="toggleSlide(${slide.id})">
+      <div class="slide-num-pill" id="pill-${slide.id}">${num}</div>
+      <div class="slide-head-info">
+        <div class="slide-head-title" id="head-title-${slide.id}">${slide.title || 'Slide ' + num}</div>
+        <div class="slide-head-subtitle">Slide ${num} · ${typeInfo.label}</div>
+      </div>
+      <div class="slide-head-actions">
+        <span class="type-pill ${typeInfo.cls}" id="type-pill-${slide.id}">${typeInfo.label}</span>
+        <button class="btn btn-danger btn-sm" onclick="removeSlide(event,${slide.id})">🗑️</button>
+        <span class="toggle-icon">▾</span>
+      </div>
+    </div>
+    <div class="slide-body" id="slide-body-${slide.id}">
+
+      <div class="inline-row">
+        <div class="form-group">
+          <label>Loại slide</label>
+          <select onchange="updateType(${slide.id},this.value)">
+            <option value="content" ${slide.type==='content'?'selected':''}>📄 Nội dung</option>
+            <option value="cover"   ${slide.type==='cover'  ?'selected':''}>🖼️ Bìa (Cover)</option>
+            <option value="section" ${slide.type==='section'?'selected':''}>📌 Chương (Section)</option>
+            <option value="image"   ${slide.type==='image'  ?'selected':''}>🖼️ Hình ảnh lớn</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tiêu đề slide</label>
+          <input type="text" placeholder="Tiêu đề..." value="${esc(slide.title)}"
+            oninput="updateField(${slide.id},'title',this.value);updateHeadTitle(${slide.id},this.value)"/>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Phụ đề / Mô tả ngắn</label>
+        <input type="text" placeholder="Mô tả ngắn hoặc bỏ trống..."
+          value="${esc(slide.subtitle)}"
+          oninput="updateField(${slide.id},'subtitle',this.value)"/>
+      </div>
+
+      <div>
+        <label style="display:block;margin-bottom:6px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;">Nội dung (bullet points)</label>
+        <div class="bullets-editor">
+          <div class="bullets-toolbar">
+            <span class="bullets-label">Điểm nội dung</span>
+            <button class="btn btn-outline btn-sm" onclick="addBullet(${slide.id})">＋ Thêm điểm</button>
+          </div>
+          <div id="bullets-${slide.id}"></div>
+          <button class="add-bullet-btn" onclick="addBullet(${slide.id})">＋ Thêm điểm nội dung</button>
+        </div>
+      </div>
+
+      <div class="inline-row">
+        <div class="form-group">
+          <label>URL hình ảnh (tùy chọn)</label>
+          <input type="text" placeholder="https://... hoặc đường dẫn file"
+            value="${esc(slide.image_url)}"
+            oninput="updateField(${slide.id},'image_url',this.value)"/>
+        </div>
+        <div class="form-group">
+          <label>Chú thích hình ảnh</label>
+          <input type="text" placeholder="Mô tả hình ảnh..."
+            value="${esc(slide.image_caption)}"
+            oninput="updateField(${slide.id},'image_caption',this.value)"/>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Ghi chú người thuyết trình</label>
+        <textarea placeholder="Ghi chú thêm để hỗ trợ thuyết trình (không hiển thị trên slide)..."
+          oninput="updateField(${slide.id},'notes',this.value)">${esc(slide.notes)}</textarea>
+      </div>
+
+    </div>
+  `;
+  container.appendChild(card);
+
+  // Render bullets
+  renderBullets(slide.id, slide.bullets);
+}
+
+function esc(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ── BULLETS ── */
+function renderBullets(slideId, bullets) {
+  const container = document.getElementById(`bullets-${slideId}`);
+  if (!container) return;
+  container.innerHTML = '';
+  const slide = slides.find(s => s.id === slideId);
+  if (!slide) return;
+  slide.bullets.forEach((b, i) => {
+    const row = document.createElement('div');
+    row.className = 'bullet-item';
+    row.id = `bullet-${slideId}-${i}`;
+    row.innerHTML = `
+      <span class="bullet-dot">•</span>
+      <input class="bullet-input" type="text" placeholder="Nội dung điểm ${i+1}..."
+        value="${esc(b)}"
+        oninput="updateBullet(${slideId},${i},this.value)"
+        onkeydown="bulletKeydown(event,${slideId},${i})"/>
+      <button class="bullet-remove" onclick="removeBullet(${slideId},${i})" title="Xóa">✕</button>
+    `;
+    container.appendChild(row);
+  });
+}
+
+function addBullet(slideId) {
+  const slide = slides.find(s => s.id === slideId);
+  if (!slide) return;
+  slide.bullets.push('');
+  renderBullets(slideId, slide.bullets);
+  // Focus last
+  setTimeout(() => {
+    const inputs = document.querySelectorAll(`#bullets-${slideId} .bullet-input`);
+    if (inputs.length) inputs[inputs.length-1].focus();
+  }, 50);
+}
+
+function removeBullet(slideId, idx) {
+  const slide = slides.find(s => s.id === slideId);
+  if (!slide || slide.bullets.length <= 1) return;
+  slide.bullets.splice(idx, 1);
+  renderBullets(slideId, slide.bullets);
+}
+
+function updateBullet(slideId, idx, val) {
+  const slide = slides.find(s => s.id === slideId);
+  if (slide) slide.bullets[idx] = val;
+}
+
+function bulletKeydown(e, slideId, idx) {
+  if (e.key === 'Enter') { e.preventDefault(); addBullet(slideId); }
+  if (e.key === 'Backspace' && e.target.value === '') {
+    e.preventDefault();
+    removeBullet(slideId, idx);
+  }
+}
+
+/* ── SLIDE ACTIONS ── */
+function toggleSlide(id) {
+  const card = document.getElementById(`slide-card-${id}`);
+  card.classList.toggle('collapsed');
+}
+
+function removeSlide(e, id) {
+  e.stopPropagation();
+  if (!confirm('Xóa slide này?')) return;
+  slides = slides.filter(s => s.id !== id);
+  document.getElementById(`slide-card-${id}`)?.remove();
+  updateBadge();
+  renumberSlides();
+  if (slides.length === 0) document.getElementById('empty-state').style.display = '';
+}
+
+function updateField(id, field, val) {
+  const slide = slides.find(s => s.id === id);
+  if (slide) slide[field] = val;
+}
+
+function updateHeadTitle(id, val) {
+  const el = document.getElementById(`head-title-${id}`);
+  if (el) el.textContent = val || `Slide ${slides.findIndex(s=>s.id===id)+1}`;
+}
+
+function updateType(id, type) {
+  const slide = slides.find(s => s.id === id);
+  if (!slide) return;
+  slide.type = type;
+  const info = SLIDE_TYPES[type] || SLIDE_TYPES.content;
+  const pill = document.getElementById(`type-pill-${id}`);
+  if (pill) {
+    pill.className = `type-pill ${info.cls}`;
+    pill.textContent = info.label;
+  }
+}
+
+function renumberSlides() {
+  slides.forEach((s, i) => {
+    const pill = document.getElementById(`pill-${s.id}`);
+    if (pill) pill.textContent = i + 1;
+  });
+}
+
+function updateBadge() {
+  const n = slides.length;
+  document.getElementById('badge').textContent = n + ' slide' + (n !== 1 ? '' : '');
+  document.getElementById('total-slides').textContent = n;
+}
+
+/* ── COLLECT DATA ── */
+function collectData() {
+  return {
+    meta: {
+      title: document.getElementById('meta-title').value,
+      subject: document.getElementById('meta-subject').value,
+      author: document.getElementById('meta-author').value,
+      date: document.getElementById('meta-date').value,
+      description: document.getElementById('meta-desc').value,
+      total_slides: slides.length,
+      generated_at: new Date().toISOString()
+    },
+    slides: slides.map((s, i) => ({
+      index: i + 1,
+      type: s.type,
+      title: s.title,
+      subtitle: s.subtitle,
+      bullets: s.bullets.filter(b => b.trim() !== ''),
+      image_url: s.image_url,
+      image_caption: s.image_caption,
+      notes: s.notes
+    }))
+  };
+}
+
+/* ── JSON MODAL ── */
+function syntaxHighlight(json) {
+  return json
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, m => {
+      let cls = 'color:#a5f3fc';
+      if (/^"/.test(m)) { if (/:$/.test(m)) cls = 'color:#60a5fa'; else cls = 'color:#86efac'; }
+      else if (/true|false/.test(m)) cls = 'color:#f9a8d4';
+      else if (/null/.test(m)) cls = 'color:#94a3b8';
+      return `<span style="${cls}">${m}</span>`;
+    });
+}
+
+function previewJSON() {
+  const data = collectData();
+  const json = JSON.stringify(data, null, 2);
+  document.getElementById('json-content').innerHTML = syntaxHighlight(json);
+  document.getElementById('json-modal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('json-modal').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+function copyJSON() {
+  const data = collectData();
+  navigator.clipboard.writeText(JSON.stringify(data, null, 2))
+    .then(() => showToast('✅ Đã copy JSON vào clipboard!'))
+    .catch(() => showToast('❌ Lỗi copy, hãy thử lại'));
+}
+
+function exportJSON() {
+  const data = collectData();
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const title = data.meta.title || 'slides';
+  a.href = url;
+  a.download = title.replace(/\s+/g,'-').toLowerCase() + '-slides.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('⬇️ Đã tải file JSON!');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function clearAll() {
+  if (slides.length && !confirm('Xóa tất cả slide?')) return;
+  slides = [];
+  document.getElementById('slides-container').innerHTML = `
+    <div class="empty-state" id="empty-state">
+      <div class="icon">🗂️</div>
+      <p>Chưa có slide nào. Bấm <strong>+ Thêm slide</strong> để bắt đầu,<br/>hoặc <strong>Demo mẫu</strong> để xem ví dụ.</p>
+      <button class="btn btn-primary" onclick="addSlide()">＋ Thêm slide đầu tiên</button>
+    </div>`;
+  updateBadge();
+}
+
+/* ── DEMO DATA ── */
+function loadDemo() {
+  clearAll();
+  document.getElementById('meta-title').value = 'VoltShop – Báo cáo đồ án Lập trình Web';
+  document.getElementById('meta-subject').value = 'Lập trình Web – HK1 2024–2025';
+  document.getElementById('meta-author').value = 'Nhóm 5 – Lớp DHKTPM17A';
+  document.getElementById('meta-date').value = '18/11/2026';
+  document.getElementById('meta-desc').value = 'Website bán đồ công nghệ trực tuyến xây dựng bằng PHP thuần và MySQL.';
+
+  const demo = [
+    { type:'cover', title:'VoltShop', subtitle:'Website bán đồ công nghệ trực tuyến', bullets:['PHP 7.4+ (PDO)','MySQL / MariaDB','Bootstrap 5.3','Chart.js 4'], notes:'Slide bìa chính' },
+    { type:'section', title:'Giới thiệu dự án', subtitle:'Phần 1', bullets:['Mô hình tương tự CellphoneS, FPT Shop','76 sản phẩm thật từ 20 hãng','308 biến thể, 259 hình ảnh','169 đơn hàng mẫu trong 12 tháng'], notes:'' },
+    { type:'content', title:'Công nghệ sử dụng', subtitle:'Tech Stack', bullets:['Backend: PHP 7.4+ thuần (PDO, session, CSRF)','Database: MySQL / MariaDB – 17 bảng','Frontend: Bootstrap 5.3, Chart.js 4, TinyMCE 7','Font: Be Vietnam Pro + Chakra Petch'], image_url:'', notes:'Trình bày nhanh, nhấn vào offline support' },
+    { type:'content', title:'Tính năng trang chủ', subtitle:'index.php', bullets:['Menu danh mục nhiều cấp (hãng, giá, bán chạy)','Banner trượt có tab – 12 banner quảng cáo','Flash Sale đếm ngược + thanh còn x suất','Mã giảm giá – bấm để copy clipboard'], notes:'' },
+    { type:'content', title:'Chi tiết sản phẩm', subtitle:'product.php', bullets:['Chọn phiên bản & màu – giá/tồn kho đổi theo biến thể','Bảng tính trả góp 0% (3/6/9/12 tháng)','Đánh giá sao với biểu đồ phân bố','So sánh tối đa 3 sản phẩm cùng danh mục'], notes:'Demo live nếu có thời gian' },
+    { type:'content', title:'Bảo mật hệ thống', subtitle:'8 lớp bảo mật', bullets:['SQL Injection: PDO prepared statement','XSS: htmlspecialchars qua hàm e()','CSRF: token trên mọi form POST và AJAX','Password: bcrypt + khóa 60s sau 5 lần sai'], notes:'Nhấn mạnh transaction lock khi đặt hàng' },
+    { type:'content', title:'Kiểm thử tự động', subtitle:'107 test cases – 0 fail', bullets:['Công cụ: Playwright + PyMySQL + Pillow','Kiểm tra toàn bộ luồng mua hàng E2E','Bảo mật: SQL Injection, XSS, CSRF, upload giả','Chạy: python tests/e2e_test.py → 107/107 PASS'], notes:'' },
+    { type:'cover', title:'Cảm ơn!', subtitle:'Q & A – Chúng em sẵn sàng trả lời câu hỏi', bullets:['VoltShop – PHP + MySQL','107 Test Cases PASS','8+ lớp bảo mật','Responsive mọi thiết bị'], notes:'Slide cuối' }
+  ];
+
+  demo.forEach(d => addSlide(d));
+  showToast('📂 Đã tải dữ liệu demo!');
+}
+
+/* Close modal on overlay click */
+document.getElementById('json-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+/* Keyboard shortcut */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); exportJSON(); }
+});
+</script>
+</body>
+</html>

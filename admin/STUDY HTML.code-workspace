@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"path": "../../STUDY HTML"
+		},
+		{
+			"path": ".."
+		}
+	],
+	"settings": {
+		"liveServer.settings.port": 5501
+	}
+}

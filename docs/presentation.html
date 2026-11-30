@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoltShop – Báo cáo đồ án Lập trình Web</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0a0f1e; }
+    body { font-family: 'Be Vietnam Pro', sans-serif; }
+
+    /* ===== SLIDE WRAPPER ===== */
+    #deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ===== INDIVIDUAL SLIDE ===== */
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 48px 60px;
+      opacity: 0;
+      transform: translateX(80px);
+      transition: opacity 0.55s cubic-bezier(0.4,0,0.2,1), transform 0.55s cubic-bezier(0.4,0,0.2,1);
+      pointer-events: none;
+      background: #f5f7fb;
+      overflow: hidden;
+    }
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: all;
+    }
+    .slide.prev {
+      opacity: 0;
+      transform: translateX(-80px);
+    }
+
+    /* ===== SLIDE VARIANTS ===== */
+    .slide-cover { background: linear-gradient(135deg, #0057ff 0%, #003cc5 50%, #001f7a 100%); }
+    .slide-section { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); }
+    .slide-white { background: #ffffff; }
+    .slide-light { background: #f5f7fb; }
+    .slide-blue-light { background: linear-gradient(145deg, #eef3ff 0%, #dce8ff 100%); }
+
+    /* ===== DECORATIVE ELEMENTS ===== */
+    .deco-circle {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.08;
+    }
+    .deco-circle-1 { width: 500px; height: 500px; background: #0057ff; top: -200px; right: -150px; }
+    .deco-circle-2 { width: 300px; height: 300px; background: #0057ff; bottom: -100px; left: -80px; }
+    .deco-line {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #0057ff, #00c6ff);
+    }
+
+    /* ===== SLIDE HEADER STRIPE ===== */
+    .slide-header-stripe {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #0057ff 0%, #00c6ff 100%);
+    }
+
+    /* ===== SLIDE NUMBER ===== */
+    .slide-num {
+      position: absolute;
+      bottom: 20px;
+      right: 32px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 13px;
+      color: #94a3b8;
+      letter-spacing: 1px;
+    }
+    .slide-cover .slide-num, .slide-section .slide-num { color: rgba(255,255,255,0.4); }
+
+    /* ===== PROGRESS BAR ===== */
+    #progress {
+      position: fixed;
+      bottom: 0; left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #0057ff, #00c6ff);
+      transition: width 0.4s ease;
+      z-index: 100;
+    }
+
+    /* ===== NAVIGATION ===== */
+    #nav {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid #e2e8f0;
+      border-radius: 100px;
+      padding: 10px 20px;
+      box-shadow: 0 8px 32px rgba(0,87,255,0.12);
+      z-index: 99;
+    }
+    .nav-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: #0057ff;
+      color: white;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      transition: all 0.2s;
+    }
+    .nav-btn:hover { background: #003cc5; transform: scale(1.1); }
+    .nav-btn:disabled { background: #cbd5e1; cursor: not-allowed; transform: none; }
+    #slide-counter {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 14px;
+      color: #475569;
+      min-width: 60px;
+      text-align: center;
+    }
+
+    /* ===== TYPOGRAPHY ===== */
+    .cover-label {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.65);
+      margin-bottom: 20px;
+    }
+    .cover-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: clamp(48px, 7vw, 88px);
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+    .cover-title span { color: #60a5fa; }
+    .cover-subtitle {
+      font-size: clamp(16px, 2vw, 22px);
+      color: rgba(255,255,255,0.8);
+      margin-bottom: 36px;
+      max-width: 680px;
+      text-align: center;
+      line-height: 1.6;
+    }
+    .cover-tags { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .tag-blue { background: rgba(255,255,255,0.15); color: #bfdbfe; border: 1px solid rgba(255,255,255,0.2); }
+    .tag-solid { background: #0057ff; color: white; }
+
+    /* Section divider slide */
+    .section-number {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 80px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.08);
+      line-height: 1;
+      margin-bottom: -20px;
+    }
+    .section-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: clamp(28px, 4vw, 48px);
+      font-weight: 700;
+      color: #ffffff;
+      text-align: center;
+    }
+    .section-desc {
+      font-size: 16px;
+      color: rgba(255,255,255,0.6);
+      text-align: center;
+      max-width: 500px;
+      margin-top: 16px;
+      line-height: 1.7;
+    }
+
+    /* Content slides */
+    .slide-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: clamp(22px, 2.8vw, 36px);
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+    .slide-title.center { text-align: center; }
+    .accent-line {
+      width: 56px; height: 4px;
+      background: linear-gradient(90deg, #0057ff, #00c6ff);
+      border-radius: 2px;
+      margin-bottom: 28px;
+    }
+    .accent-line.center { margin: 0 auto 28px; }
+
+    /* ===== CARDS ===== */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      width: 100%;
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 24px 20px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,87,255,0.1); }
+    .card-icon { font-size: 32px; margin-bottom: 12px; }
+    .card-title { font-size: 15px; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
+    .card-desc { font-size: 13px; color: #64748b; line-height: 1.6; }
+    .card-num { font-family: 'Chakra Petch', sans-serif; font-size: 32px; font-weight: 700; color: #0057ff; }
+    .card-num-label { font-size: 12px; color: #94a3b8; }
+
+    /* ===== STAT BOXES ===== */
+    .stat-row { display: flex; gap: 16px; width: 100%; }
+    .stat-box {
+      flex: 1;
+      background: linear-gradient(135deg, #0057ff, #0040cc);
+      border-radius: 16px;
+      padding: 20px;
+      color: white;
+      text-align: center;
+    }
+    .stat-box.green { background: linear-gradient(135deg, #059669, #047857); }
+    .stat-box.orange { background: linear-gradient(135deg, #ea580c, #c2410c); }
+    .stat-box.purple { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
+    .stat-num { font-family: 'Chakra Petch', sans-serif; font-size: 36px; font-weight: 700; }
+    .stat-label { font-size: 12px; opacity: 0.85; margin-top: 4px; }
+
+    /* ===== TWO COLUMN ===== */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; width: 100%; align-items: center; }
+    .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; width: 100%; }
+
+    /* ===== LIST ITEMS ===== */
+    .feat-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .feat-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      color: #334155;
+      line-height: 1.6;
+    }
+    .feat-list li::before {
+      content: '';
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0057ff, #00c6ff);
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    /* ===== TABLE STYLE ===== */
+    .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .data-table th {
+      background: #0057ff;
+      color: white;
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+    }
+    .data-table td { padding: 9px 14px; border-bottom: 1px solid #f1f5f9; color: #334155; }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:nth-child(even) td { background: #f8fafc; }
+    .data-table tr:hover td { background: #eff6ff; }
+    .data-table th:first-child { border-radius: 8px 0 0 0; }
+    .data-table th:last-child { border-radius: 0 8px 0 0; }
+
+    /* ===== BADGE ===== */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-blue { background: #dbeafe; color: #1d4ed8; }
+    .badge-green { background: #dcfce7; color: #15803d; }
+    .badge-orange { background: #ffedd5; color: #c2410c; }
+    .badge-purple { background: #ede9fe; color: #6d28d9; }
+
+    /* ===== TIMELINE ===== */
+    .timeline { display: flex; flex-direction: column; gap: 0; width: 100%; }
+    .timeline-item { display: flex; gap: 16px; }
+    .timeline-left { display: flex; flex-direction: column; align-items: center; }
+    .timeline-dot { width: 14px; height: 14px; border-radius: 50%; background: #0057ff; flex-shrink: 0; margin-top: 4px; }
+    .timeline-line { width: 2px; background: #e2e8f0; flex: 1; min-height: 20px; }
+    .timeline-content { padding-bottom: 20px; flex: 1; }
+    .timeline-title { font-size: 14px; font-weight: 700; color: #0f172a; }
+    .timeline-desc { font-size: 13px; color: #64748b; margin-top: 4px; line-height: 1.6; }
+
+    /* ===== TECH PILL ===== */
+    .tech-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 100px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .tech-pill-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .dot-blue { background: #0057ff; }
+    .dot-green { background: #059669; }
+    .dot-orange { background: #ea580c; }
+    .dot-purple { background: #7c3aed; }
+
+    /* ===== IMAGE FRAME ===== */
+    .img-frame {
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.12);
+      border: 1px solid #e2e8f0;
+      width: 100%;
+    }
+    .img-frame img { width: 100%; height: auto; display: block; }
+
+    /* ===== ROLE CARDS ===== */
+    .role-card {
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+    }
+    .role-card.admin { background: linear-gradient(135deg, #fef3c7, #fde68a); border: 2px solid #f59e0b; }
+    .role-card.staff { background: linear-gradient(135deg, #dbeafe, #bfdbfe); border: 2px solid #3b82f6; }
+    .role-card.cust { background: linear-gradient(135deg, #dcfce7, #bbf7d0); border: 2px solid #22c55e; }
+    .role-icon { font-size: 36px; margin-bottom: 10px; }
+    .role-name { font-size: 16px; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+    .role-desc { font-size: 12px; color: #475569; line-height: 1.6; }
+
+    /* ===== PROGRESS BAR CHART ===== */
+    .bar-chart { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+    .bar-row { display: flex; align-items: center; gap: 12px; }
+    .bar-label { font-size: 13px; font-weight: 600; color: #334155; min-width: 120px; }
+    .bar-track { flex: 1; height: 10px; background: #e2e8f0; border-radius: 100px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, #0057ff, #00c6ff); }
+    .bar-val { font-size: 13px; font-weight: 700; color: #0057ff; min-width: 36px; text-align: right; }
+
+    /* ===== SECURITY ITEM ===== */
+    .sec-item {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: white;
+      border-radius: 12px;
+      padding: 14px 16px;
+      border-left: 3px solid #0057ff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .sec-icon { font-size: 22px; flex-shrink: 0; }
+    .sec-title { font-size: 14px; font-weight: 700; color: #0f172a; }
+    .sec-desc { font-size: 12px; color: #64748b; margin-top: 3px; line-height: 1.5; }
+
+    /* ===== THANK YOU ===== */
+    .ty-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: clamp(40px, 6vw, 72px);
+      font-weight: 700;
+      color: white;
+      text-align: center;
+    }
+    .ty-sub { font-size: 20px; color: rgba(255,255,255,0.75); text-align: center; margin-top: 16px; }
+
+    /* ===== QA SLIDE ===== */
+    .qa-box {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 20px;
+      padding: 32px 40px;
+      text-align: center;
+      max-width: 600px;
+    }
+    .qa-mark { font-family: 'Chakra Petch', sans-serif; font-size: 80px; font-weight: 700; color: rgba(255,255,255,0.15); line-height: 1; }
+    .qa-text { font-size: 24px; font-weight: 600; color: white; }
+
+    /* Helpers */
+    .w-full { width: 100%; }
+    .text-center { text-align: center; }
+    .mt-4 { margin-top: 16px; }
+    .mt-6 { margin-top: 24px; }
+    .text-sm { font-size: 13px; color: #64748b; }
+    .font-bold { font-weight: 700; }
+    .text-blue { color: #0057ff; }
+
+    /* Keyboard hint */
+    #hint {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: rgba(255,255,255,0.9);
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 12px;
+      color: #64748b;
+      backdrop-filter: blur(8px);
+      z-index: 99;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div id="hint">← → phím mũi tên | Phím cách: tiếp theo</div>
+
+<div id="deck">
+
+  <!-- ===== SLIDE 1: BÌA ===== -->
+  <div class="slide slide-cover active" id="s1">
+    <div class="deco-circle deco-circle-1"></div>
+    <div class="deco-circle deco-circle-2"></div>
+    <div class="cover-label">Báo cáo đồ án · Lập trình Web</div>
+    <div class="cover-title">Volt<span>Shop</span></div>
+    <div class="cover-subtitle">Website bán đồ công nghệ trực tuyến – điện thoại, laptop, máy tính bảng, tai nghe, phụ kiện</div>
+    <div class="cover-tags">
+      <span class="tag tag-blue">🐘 PHP 7.4+ (PDO)</span>
+      <span class="tag tag-blue">🗄️ MySQL / MariaDB</span>
+      <span class="tag tag-blue">🎨 Bootstrap 5.3</span>
+      <span class="tag tag-blue">📊 Chart.js 4</span>
+      <span class="tag tag-blue">✍️ TinyMCE 7</span>
+    </div>
+    <div class="slide-num">01 / 30</div>
+    <div class="deco-line"></div>
+  </div>
+
+  <!-- ===== SLIDE 2: GIỚI THIỆU NHÓM ===== -->
+  <div class="slide slide-light" id="s2">
+    <div class="slide-header-stripe"></div>
+    <div class="slide-title center">Giới thiệu nhóm</div>
+    <div class="accent-line center"></div>
+    <div class="cards-grid" style="grid-template-columns: repeat(4,1fr); max-width: 900px;">
+      <div class="card text-center">
+        <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#0057ff,#00c6ff);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;color:white;font-size:24px;font-weight:700;">A</div>
+        <div class="card-title">Thành viên A</div>
+        <div class="card-desc">Backend – Database design</div>
+        <span class="badge badge-blue mt-4">Trưởng nhóm</span>
+      </div>
+      <div class="card text-center">
+        <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#059669,#34d399);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;color:white;font-size:24px;font-weight:700;">B</div>
+        <div class="card-title">Thành viên B</div>
+        <div class="card-desc">Frontend – UI/UX</div>
+        <span class="badge badge-green mt-4">Thành viên</span>
+      </div>
+      <div class="card text-center">
+        <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#ea580c,#fb923c);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;color:white;font-size:24px;font-weight:700;">C</div>
+        <div class="card-title">Thành viên C</div>
+        <div class="card-desc">Admin panel – Testing</div>
+        <span class="badge badge-orange mt-4">Thành viên</span>
+      </div>
+      <div class="card text-center">
+        <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#a78bfa);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;color:white;font-size:24px;font-weight:700;">D</div>
+        <div class="card-title">Thành viên D</div>
+        <div class="card-desc">Auth – Security</div>
+        <span class="badge badge-purple mt-4">Thành viên</span>
+      </div>
+    </div>
+    <div class="slide-num">02 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 3: TỔNG QUAN DỰ ÁN ===== -->
+  <div class="slide slide-white" id="s3">
+    <div class="slide-header-stripe"></div>
+    <div class="two-col">
+      <div>
+        <div class="slide-title">Tổng quan dự án</div>
+        <div class="accent-line"></div>
+        <ul class="feat-list">
+          <li>Website bán lẻ công nghệ chuẩn thương mại điện tử, giống mô hình <strong>CellphoneS, FPT Shop</strong></li>
+          <li>Phân chia rõ ràng trang người dùng và <strong>trang quản trị</strong> admin</li>
+          <li><strong>76 sản phẩm thật</strong> từ 20 hãng lớn với 308 biến thể, 259 ảnh minh họa</li>
+          <li><strong>Flash Sale theo khung giờ</strong> với đếm ngược thời gian thực</li>
+          <li><strong>169 đơn hàng</strong> mẫu trong 12 tháng để demo thống kê</li>
+          <li>Chạy hoàn toàn <strong>offline</strong> – vendor JS/CSS có sẵn trong assets/vendor</li>
+        </ul>
+      </div>
+      <div>
+        <div class="stat-row" style="flex-wrap: wrap; gap: 12px;">
+          <div class="stat-box" style="flex: 1; min-width: 120px;">
+            <div class="stat-num">76</div>
+            <div class="stat-label">Sản phẩm thật</div>
+          </div>
+          <div class="stat-box green" style="flex: 1; min-width: 120px;">
+            <div class="stat-num">308</div>
+            <div class="stat-label">Biến thể</div>
+          </div>
+          <div class="stat-box orange" style="flex: 1; min-width: 120px;">
+            <div class="stat-num">259</div>
+            <div class="stat-label">Hình ảnh</div>
+          </div>
+          <div class="stat-box purple" style="flex: 1; min-width: 120px;">
+            <div class="stat-num">169</div>
+            <div class="stat-label">Đơn hàng mẫu</div>
+          </div>
+          <div class="stat-box" style="flex: 1; min-width: 120px; background: linear-gradient(135deg,#0891b2,#0e7490);">
+            <div class="stat-num">17</div>
+            <div class="stat-label">Bảng CSDL</div>
+          </div>
+          <div class="stat-box green" style="flex: 1; min-width: 120px;">
+            <div class="stat-num">107</div>
+            <div class="stat-label">Test case</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-num">03 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 4: CÔNG NGHỆ SỬ DỤNG ===== -->
+  <div class="slide slide-light" id="s4">
+    <div class="slide-header-stripe"></div>
+    <div class="slide-title center">Công nghệ sử dụng</div>
+    <div class="accent-line center"></div>
+    <div class="img-frame" style="max-width:860px; margin-bottom: 24px;">
+      <img src="C:/Users/Windows/.gemini/antigravity/brain/af1aa03b-ad1a-4844-be54-0df3efb41c9d/voltshop_homepage_1794966774620.jpg" alt="VoltShop Homepage" />
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+      <span class="tech-pill"><span class="tech-pill-dot dot-blue"></span> PHP 7.4+ (PDO)</span>
+      <span class="tech-pill"><span class="tech-pill-dot dot-blue"></span> MySQL / MariaDB</span>
+      <span class="tech-pill"><span class="tech-pill-dot dot-orange"></span> Bootstrap 5.3</span>
+      <span class="tech-pill"><span class="tech-pill-dot dot-orange"></span> Chart.js 4</span>
+      <span class="tech-pill"><span class="tech-pill-dot dot-green"></span> TinyMCE 7</span>
+      <span class="tech-pill"><span class="tech-pill-dot dot-purple"></span> Bootstrap Icons</span>
+      <span class="tech-pill"><span class="tech-pill-dot dot-blue"></span> Be Vietnam Pro</span>
+      <span class="tech-pill"><span class="tech-pill-dot dot-orange"></span> Chakra Petch</span>
+    </div>
+    <div class="slide-num">04 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 5: KIẾN TRÚC HỆ THỐNG ===== -->
+  <div class="slide slide-white" id="s5">
+    <div class="slide-header-stripe"></div>
+    <div class="slide-title center">Kiến trúc hệ thống</div>
+    <div class="accent-line center"></div>
+    <div class="two-col" style="max-width: 900px; gap: 24px;">
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="card" style="border-left: 4px solid #0057ff;">
+          <div class="card-title">🌐 Frontend Layer</div>
+          <div class="card-desc">Bootstrap 5.3, Chart.js, Bootstrap Icons, TinyMCE – chạy offline (vendor local)</div>
+        </div>
+        <div style="text-align:center; color:#94a3b8; font-size:20px;">↕️ HTTP Request/Response</div>
+        <div class="card" style="border-left: 4px solid #7c3aed;">
+          <div class="card-title">⚙️ Backend Layer</div>
+          <div class="card-desc">PHP 7.4+ thuần – PDO, session, CSRF, auth, catalog, cart, order helpers</div>
+        </div>
+        <div style="text-align:center; color:#94a3b8; font-size:20px;">↕️ PDO Prepared Statements</div>
+        <div class="card" style="border-left: 4px solid #059669;">
+          <div class="card-title">🗄️ Database Layer</div>
+          <div class="card-desc">MySQL / MariaDB – 17 bảng, transaction, SELECT … FOR UPDATE</div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="height:100%;">
+          <div class="card-title">📂 Cấu trúc thư mục</div>
+          <div style="font-family: monospace; font-size: 12px; color: #334155; line-height: 2; margin-top: 10px;">
+            voltshop/<br>
+            ├── 📄 *.php (trang người dùng)<br>
+            ├── 📁 admin/ (quản trị)<br>
+            ├── 📁 api/ (AJAX endpoints)<br>
+            ├── 📁 config/ (config.php, database.php)<br>
+            ├── 📁 includes/ (hàm dùng chung)<br>
+            ├── 📁 assets/ (css, js, vendor)<br>
+            ├── 📁 uploads/ (ảnh upload)<br>
+            ├── 📁 database/ (voltshop.sql)<br>
+            └── 📁 tests/ (e2e_test.py)
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-num">05 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 6: SECTION - TRANG NGƯỜI DÙNG ===== -->
+  <div class="slide slide-section" id="s6">
+    <div class="deco-circle deco-circle-1"></div>
+    <div class="section-number">02</div>
+    <div class="section-title">Tính năng<br>trang người dùng</div>
+    <div class="section-desc">Hành trình mua hàng từ tìm kiếm → chi tiết sản phẩm → giỏ hàng → đặt hàng → theo dõi đơn</div>
+    <div class="deco-line"></div>
+    <div class="slide-num">06 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 7: TRANG CHỦ ===== -->
+  <div class="slide slide-light" id="s7">
+    <div class="slide-header-stripe"></div>
+    <div class="two-col" style="max-width: 1000px;">
+      <div>
+        <div class="slide-title">Trang chủ (index.php)</div>
+        <div class="accent-line"></div>
+        <ul class="feat-list">
+          <li>Menu danh mục nhiều cấp (hãng, mức giá, bán chạy)</li>
+          <li>Banner trượt có tab – 12 banner quảng cáo</li>
+          <li>Mã giảm giá – <strong>bấm để sao chép</strong> vào clipboard</li>
+          <li><strong>Flash Sale đếm ngược</strong> + thanh "còn x suất"</li>
+          <li>Khối sản phẩm theo từng danh mục kèm chip thương hiệu</li>
+          <li>Thương hiệu nổi bật (20 hãng)</li>
+          <li>Sản phẩm đã xem gần đây</li>
+          <li>Tin công nghệ mới nhất</li>
+        </ul>
+      </div>
+      <div class="img-frame">
+        <img src="C:/Users/Windows/.gemini/antigravity/brain/af1aa03b-ad1a-4844-be54-0df3efb41c9d/voltshop_homepage_1794966774620.jpg" alt="Trang chủ VoltShop" />
+      </div>
+    </div>
+    <div class="slide-num">07 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 8: DANH SÁCH SẢN PHẨM ===== -->
+  <div class="slide slide-white" id="s8">
+    <div class="slide-header-stripe"></div>
+    <div class="slide-title center">Danh sách sản phẩm (products.php)</div>
+    <div class="accent-line center"></div>
+    <div class="cards-grid" style="grid-template-columns: repeat(3,1fr); max-width: 900px;">
+      <div class="card">
+        <div class="card-icon">🔍</div>
+        <div class="card-title">Bộ lọc thông minh</div>
+        <div class="card-desc">Lọc danh mục, nhiều hãng, khoảng giá, đang giảm, còn hàng</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔢</div>
+        <div class="card-title">6 kiểu sắp xếp</div>
+        <div class="card-desc">Mới nhất, bán chạy, giá tăng/giảm, giảm giá nhiều nhất, đánh giá cao</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">📱</div>
+        <div class="card-title">Responsive mobile</div>
+        <div class="card-desc">Bộ lọc trượt từ cạnh, giao diện tối ưu mobile với bottom nav</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">⚡</div>
+        <div class="card-title">Gợi ý tức thì</div>
+        <div class="card-desc">AJAX search – gợi ý khi gõ, điều hướng bằng phím mũi tên (api/search.php)</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">📄</div>
+        <div class="card-title">Phân trang</div>
+        <div class="card-desc">Phân trang thông minh với nút điều hướng và thông tin số kết quả</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🏷️</div>
+        <div class="card-title">Nhãn sản phẩm</div>
+        <div class="card-desc">Chip: Nổi bật / Mới / Hot / Trả góp 0% / Flash Sale trên mỗi thẻ</div>
+      </div>
+    </div>
+    <div class="slide-num">08 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 9: CHI TIẾT SẢN PHẨM ===== -->
+  <div class="slide slide-light" id="s9">
+    <div class="slide-header-stripe"></div>
+    <div class="two-col" style="max-width: 1000px;">
+      <div class="img-frame">
+        <img src="C:/Users/Windows/.gemini/antigravity/brain/af1aa03b-ad1a-4844-be54-0df3efb41c9d/voltshop_product_detail_1794966823218.jpg" alt="Chi tiết sản phẩm" />
+      </div>
+      <div>
+        <div class="slide-title">Chi tiết sản phẩm (product.php)</div>
+        <div class="accent-line"></div>
+        <ul class="feat-list">
+          <li>Thư viện nhiều ảnh (thay ảnh chính khi click)</li>
+          <li><strong>Chọn phiên bản &amp; màu</strong> – giá và tồn kho đổi theo biến thể</li>
+          <li>Giá Flash Sale + đếm ngược thời gian thực</li>
+          <li><strong>Bảng tính trả góp 0%</strong> (kỳ hạn 3/6/9/12 tháng)</li>
+          <li>Thông số kỹ thuật theo nhóm</li>
+          <li>Đánh giá sao – biểu đồ phân bố (1–5⭐), nhãn "Đã mua"</li>
+          <li>Sản phẩm tương tự &amp; cùng hãng</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-num">09 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 10: FLASH SALE ===== -->
+  <div class="slide slide-white" id="s10">
+    <div class="slide-header-stripe"></div>
+    <div class="two-col" style="max-width: 1000px;">
+      <div>
+        <div class="slide-title">Flash Sale (flash-sale.php)</div>
+        <div class="accent-line"></div>
+        <ul class="feat-list">
+          <li><strong>4 khung giờ</strong> Flash Sale mỗi ngày: 00–10h, 10–14h, 14–20h, 20–24h</li>
+          <li>Đếm ngược thời gian thực bằng JavaScript</li>
+          <li>Thanh "còn x suất" – hiển thị số lượng còn lại</li>
+          <li>Giá Flash Sale tính tại server – không tin client</li>
+          <li>Dữ liệu mẫu chạy <strong>60 ngày</strong> kể từ khi import SQL</li>
+          <li>Dùng transaction + khóa dòng để không bán vượt suất</li>
+        </ul>
+        <div style="margin-top: 20px;">
+          <div class="card" style="background: linear-gradient(135deg,#fef3c7,#fde68a); border: 1px solid #f59e0b;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div style="font-size:28px;">⚡</div>
+              <div>
+                <div style="font-size:13px; font-weight:700; color:#92400e;">Đang diễn ra</div>
+                <div style="font-family:'Chakra Petch',sans-serif; font-size:28px; font-weight:700; color:#b45309;">02:47:33</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="height:100%; background: linear-gradient(135deg,#0057ff,#003cc5);">
+          <div style="color:white;">
+            <div style="font-size:14px; opacity:0.8; margin-bottom:16px; font-weight:600;">FLASH SALE HÔM NAY</div>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div style="background:rgba(255,255,255,0.1); border-radius:10px; padding:12px; display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:13px;">10:00 – 14:00</span>
+                <span style="background:#ef4444; padding:3px 10px; border-radius:100px; font-size:11px; font-weight:700;">ĐANG DIỄN RA</span>
+              </div>
+              <div style="background:rgba(255,255,255,0.08); border-radius:10px; padding:12px; display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:13px;">14:00 – 20:00</span>
+                <span style="background:rgba(255,255,255,0.15); padding:3px 10px; border-radius:100px; font-size:11px;">SẮP DIỄN RA</span>
+              </div>
+              <div style="background:rgba(255,255,255,0.08); border-radius:10px; padding:12px; display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:13px;">20:00 – 24:00</span>
+                <span style="background:rgba(255,255,255,0.15); padding:3px 10px; border-radius:100px; font-size:11px;">SẮP DIỄN RA</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-num">10 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 11: GIỎ HÀNG & MÃ GIẢM GIÁ ===== -->
+  <div class="slide slide-light" id="s11">
+    <div class="slide-header-stripe"></div>
+    <div class="slide-title center">Giỏ hàng &amp; Mã giảm giá</div>
+    <div class="accent-line center"></div>
+    <div class="two-col" style="max-width: 1000px;">
+      <div>
+        <div class="card">
+          <div class="card-title">🛒 Giỏ hàng (cart.php)</div>
+          <ul class="feat-list" style="margin-top:10px;">
+            <li>Thêm/sửa/xóa sản phẩm qua <strong>AJAX</strong> không reload trang</li>
+            <li>Thanh "mua thêm để freeship" thể hiện tiến trình</li>
+            <li>Giỏ hàng lưu theo biến thể (phiên bản + màu)</li>
+            <li>Hiển thị tổng tiền, giảm giá, phí ship</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">🏷️ Mã giảm giá (7 mã demo)</div>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:#f8fafc; border-radius:8px;">
+              <code style="font-size:13px; font-weight:700; color:#0057ff;">VOLT50K</code>
+              <span class="badge badge-green">Giảm 50K / đơn 500K+</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:#f8fafc; border-radius:8px;">
+              <code style="font-size:13px; font-weight:700; color:#0057ff;">TECH10</code>
+              <span class="badge badge-blue">10% / max 300K</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:#f8fafc; border-radius:8px;">
+              <code style="font-size:13px; font-weight:700; color:#0057ff;">SINHVIEN5</code>
+              <span class="badge badge-purple">5% cho sinh viên</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:#f8fafc; border-radius:8px;">
+              <code style="font-size:13px; font-weight:700; color:#94a3b8;">FLASH100</code>
+              <span class="badge badge-orange">Hết lượt</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-num">11 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 12: ĐẶT HÀNG & THANH TOÁN ===== -->
+  <div class="slide slide-white" id="s12">
+    <div class="slide-header-stripe"></div>
+    <div class="two-col" style="max-width: 1000px;">
+      <div>
+        <div class="slide-title">Đặt hàng (checkout.php)</div>
+        <div class="accent-line"></div>
+        <ul class="feat-list">
+          <li><strong>Giao tận nơi</strong> hoặc <strong>Nhận tại cửa hàng</strong></li>
+          <li>Thanh toán COD hoặc chuyển khoản ngân hàng</li>
+          <li>Dùng mã giảm giá tại bước checkout</li>
+          <li>Dùng <strong>transaction + SELECT … FOR UPDATE</strong> tránh bán vượt kho, vượt suất Flash Sale</li>
+          <li>Ghi lịch sử trạng thái ngay sau đặt hàng</li>
+        </ul>
+      </div>
+      <div class="img-frame">
+        <img src="C:/Users/Windows/.gemini/antigravity/brain/af1aa03b-ad1a-4844-be54-0df3efb41c9d/voltshop_checkout_1794966855993.jpg" alt="Trang checkout" />
+      </div>
+    </div>
+    <div class="slide-num">12 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 13: THEO DÕI ĐƠN HÀNG ===== -->
+  <div class="slide slide-light" id="s13">
+    <div class="slide-header-stripe"></div>
+    <div class="slide-title center">Theo dõi đơn hàng</div>
+    <div class="accent-line center"></div>
+    <div class="two-col" style="max-width: 1000px;">
+      <div>
+        <div class="card" style="margin-bottom: 16px;">
+          <div class="card-title">📦 Đơn hàng của tôi (orders.php)</div>
+          <ul class="feat-list" style="margin-top: 10px;">
+            <li>Lọc theo trạng thái đơn (Chờ, Xác nhận, Đang giao, Hoàn thành, Hủy)</li>
+            <li>Tự hủy khi còn "Chờ xác nhận" → hoàn kho, hoàn suất Flash Sale, hoàn lượt mã</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">🔍 Tra cứu đơn không cần đăng nhập</div>
+          <div class="card-desc">Nhập mã đơn + số điện thoại → xem trạng thái + dòng thời gian</div>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="height:100%;">
+          <div class="card-title">🕐 Dòng thời gian đơn hàng</div>
+          <div class="timeline" style="margin-top: 16px;">
+            <div class="timeline-item">
+              <div class="timeline-left"><div class="timeline-dot" style="background:#0057ff;"></div><div class="timeline-line"></div></div>
+              <div class="timeline-content"><div class="timeline-title">Đặt hàng thành công</div><div class="timeline-desc">12/11 10:32</div></div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-left"><div class="timeline-dot" style="background:#059669;"></div><div class="timeline-line"></div></div>
+              <div class="timeline-content"><div class="timeline-title">Đã xác nhận</div><div class="timeline-desc">12/11 11:15 · Nhân viên A</div></div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-left"><div class="timeline-dot" style="background:#ea580c;"></div><div class="timeline-line"></div></div>
+              <div class="timeline-content"><div class="timeline-title">Đang giao</div><div class="timeline-desc">13/11 08:00</div></div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-left"><div class="timeline-dot" style="background:#7c3aed;"></div></div>
+              <div class="timeline-content"><div class="timeline-title">Giao thành công ✅</div><div class="timeline-desc">13/11 15:40</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-num">13 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 14: SO SÁNH SẢN PHẨM ===== -->
+  <div class="slide slide-white" id="s14">
+    <div class="slide-header-stripe"></div>
+    <div class="slide-title center">So sánh sản phẩm (compare.php)</div>
+    <div class="accent-line center"></div>
+    <div class="cards-grid" style="grid-template-columns: repeat(3,1fr); max-width: 800px; margin-bottom: 24px;">
+      <div class="card text-center" style="border: 2px solid #0057ff;">
+        <div style="font-size:40px;">📱</div>
+        <div class="card-title">iPhone 15 Pro</div>
+        <div class="card-desc" style="color: #0057ff; font-weight: 700;">28,990,000 đ</div>
+      </div>
+      <div class="card text-center">
+        <div style="font-size:40px;">📱</div>
+        <div class="card-title">Samsung S24 Ultra</div>
+        <div class="card-desc" style="color: #0057ff; font-weight: 700;">31,990,000 đ</div>
+      </div>
+      <div class="card text-center">
+        <div style="font-size:40px;">📱</div>
+        <div class="card-title">Xiaomi 14 Pro</div>
+        <div class="card-desc" style="color: #0057ff; font-weight: 700;">22,990,000 đ</div>
+      </div>
+    </div>
+    <div style="max-width: 800px; width: 100%;">
+      <table class="data-table">
+        <thead><tr><th>Thông số</th><th>iPhone 15 Pro</th><th>Samsung S24 Ultra</th><th>Xiaomi 14 Pro</th></tr></thead>
+        <tbody>
+          <tr><td>Chip</td><td>A17 Pro</td><td>Snapdragon 8 Gen 3</td><td>Snapdragon 8 Gen 3</td></tr>
+          <tr><td>RAM</td><td style="color:#ea580c;font-weight:700;">8 GB</td><td style="color:#059669;font-weight:700;">12 GB</td><td style="color:#059669;font-weight:700;">12 GB</td></tr>
+          <tr><td>Camera</td><td>48MP</td><td>200MP</td><td>50MP Leica</td></tr>
+          <tr><td>Pin</td><td>3274 mAh</td><td style="color:#059669;font-weight:700;">5000 mAh</td><td style="color:#059669;font-weight:700;">4880 mAh</td></tr>
+        </tbody>
+      </table>
+      <div class="text-sm mt-4" style="text-align:center;">Khác biệt được <span style="background:#fffbeb; padding: 2px 8px; border-radius: 4px; color: #92400e; font-weight:600;">tô sáng</span> tự động – tối đa 3 sản phẩm cùng danh mục</div>
+    </div>
+    <div class="slide-num">14 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 15: TÀI KHOẢN & THÀNH VIÊN ===== -->
+  <div class="slide slide-light" id="s15">
+    <div class="slide-header-stripe"></div>
+    <div class="slide-title center">Tài khoản &amp; Hạng thành viên</div>
+    <div class="accent-line center"></div>
+    <div class="three-col" style="max-width: 900px;">
+      <div class="card text-center" style="background: linear-gradient(135deg,#f8fafc,#e2e8f0); border: 2px solid #94a3b8;">
+        <div style="font-size:36px;">🥈</div>
+        <div class="card-title" style="color:#475569;">Bạc</div>
+        <div style="font-size:12px; color:#64748b; margin-top:6px; line-height:1.6;">Chi tiêu dưới 5 triệu<br>Tích điểm cơ bản</div>
+      </div>
+      <div class="card text-center" style="background: linear-gradient(135deg,#fef3c7,#fde68a); border: 2px solid #f59e0b;">
+        <div style="font-size:36px;">🥇</div>
+        <div class="card-title" style="color:#92400e;">Vàng</div>
+        <div style="font-size:12px; color:#78350f; margin-top:6px; line-height:1.6;">5 – 20 triệu<br>Ưu tiên hỗ trợ</div>
+      </div>
+      <div class="card text-center" style="background: linear-gradient(135deg,#ede9fe,#ddd6fe); border: 2px solid #7c3aed;">
+        <div style="font-size:36px;">💎</div>
+        <div class="card-title" style="color:#5b21b6;">Kim cương</div>
+        <div style="font-size:12px; color:#4c1d95; margin-top:6px; line-height:1.6;">Trên 20 triệu<br>Freeship + ưu đãi đặc biệt</div>
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 900px; width:100%; margin-top:16px;">
+      <div class="card">
+        <div class="card-title">👤 Hồ sơ cá nhân (profile.php)</div>
+        <div class="card-desc">Cập nhật thông tin, ảnh đại diện upload, đổi mật khẩu</div>
+      </div>
+      <div class="card">
+        <div class="card-title">❤️ Danh sách yêu thích (wishlist.php)</div>
+        <div class="card-desc">Thêm/xóa yêu thích qua AJAX, xem lại trên trang tài khoản</div>
+      </div>
+    </div>
+    <div class="slide-num">15 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 16: SECTION - TRANG QUẢN TRỊ ===== -->
+  <div class="slide slide-section" id="s16">
+    <div class="deco-circle deco-circle-1"></div>
+    <div class="section-number">03</div>
+    <div class="section-title">Trang quản trị<br>Admin Panel</div>
+    <div class="section-desc">Bảng điều khiển thống kê, quản lý sản phẩm, đơn hàng, khuyến mãi và tài khoản người dùng</div>
+    <div class="deco-line"></div>
+    <div class="slide-num">16 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 17: DASHBOARD ADMIN ===== -->
+  <div class="slide slide-light" id="s17">
+    <div class="slide-header-stripe"></div>
+    <div class="two-col" style="max-width: 1000px;">
+      <div class="img-frame">
+        <img src="C:/Users/Windows/.gemini/antigravity/brain/af1aa03b-ad1a-4844-be54-0df3efb41c9d/voltshop_admin_dashboard_1794966812237.jpg" alt="Admin Dashboard" />
+      </div>
+      <div>
+        <div class="slide-title">Dashboard (admin/index.php)</div>
+        <div class="accent-line"></div>
+        <ul class="feat-list">
+          <li>Biểu đồ <strong>doanh thu 12 tháng</strong> (Chart.js line/bar)</li>
+          <li>Doanh thu theo danh mục sản phẩm (pie chart)</li>
+          <li>Thống kê đơn theo trạng thái</li>
+          <li>Flash Sale hôm nay – sản phẩm bán chạy</li>
+          <li>Danh sách sản phẩm <strong>sắp hết hàng</strong> (tồn &lt; 5)</li>
+          <li>Dữ liệu luôn "mới" nhờ dùng ngày tương đối SQL</li>
+        </ul>
+      </div>
+    </div>
+    <div class="slide-num">17 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 18: QUẢN LÝ SẢN PHẨM ===== -->
+  <div class="slide slide-white" id="s18">
+    <div class="slide-header-stripe"></div>
+    <div class="slide-title center">Quản lý sản phẩm (admin/product-form.php)</div>
+    <div class="accent-line center"></div>
+    <div class="cards-grid" style="grid-template-columns: repeat(4,1fr); max-width: 1000px;">
+      <div class="card">
+        <div class="card-icon">🔀</div>
+        <div class="card-title">Biến thể sản phẩm</div>
+        <div class="card-desc">Phiên bản × màu, giá, giá KM, tồn kho riêng cho từng biến thể</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">📊</div>
+        <div class="card-title">Thông số kỹ thuật</div>
+        <div class="card-desc">Nhóm thông số (CPU, RAM, Pin…) dùng cho trang so sánh</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🖼️</div>
+        <div class="card-title">Upload nhiều ảnh</div>
+        <div class="card-desc">Kéo thả, xem trước, chọn ảnh chính, xóa – tối đa không giới hạn</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">✍️</div>
+        <div class="card-title">TinyMCE Editor</div>
+        <div class="card-desc">Soạn thảo mô tả sản phẩm phong phú với WYSIWYG editor</div>
+      </div>
+    </div>
+    <div style="max-width: 1000px; width: 100%; margin-top: 16px;">
+      <table class="data-table">
+        <thead><tr><th>Nhãn sản phẩm</th><th>Mô tả</th><th>Hiển thị</th></tr></thead>
+        <tbody>
+          <tr><td>⭐ Nổi bật</td><td>Hiện ở khối nổi bật trang chủ</td><td><span class="badge badge-blue">is_featured</span></td></tr>
+          <tr><td>🆕 Mới</td><td>Chip "Mới" trên thẻ sản phẩm</td><td><span class="badge badge-green">is_new</span></td></tr>
+          <tr><td>🔥 Hot</td><td>Chip "Hot" đỏ nổi bật</td><td><span class="badge badge-orange">is_hot</span></td></tr>
+          <tr><td>💳 Trả góp 0%</td><td>Hiện bảng tính trả góp</td><td><span class="badge badge-purple">is_installment</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-num">18 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 19: PHÂN QUYỀN ===== -->
+  <div class="slide slide-light" id="s19">
+    <div class="slide-header-stripe"></div>
+    <div class="slide-title center">Hệ thống phân quyền</div>
+    <div class="accent-line center"></div>
+    <div class="three-col" style="max-width: 900px; margin-bottom: 24px;">
+      <div class="role-card admin">
+        <div class="role-icon">👑</div>
+        <div class="role-name">Admin</div>
+        <div class="role-desc">Toàn quyền: sản phẩm, đơn hàng, tài khoản, phân quyền, xóa đơn, mọi CRUD</div>
+      </div>
+      <div class="role-card staff">
+        <div class="role-icon">👔</div>
+        <div class="role-name">Nhân viên (Staff)</div>
+        <div class="role-desc">Sản phẩm, danh mục, đơn hàng, bài viết, đánh giá, liên hệ — KHÔNG xóa đơn, KHÔNG quản lý user</div>
+      </div>
+      <div class="role-card cust">
+        <div class="role-icon">🛍️</div>
+        <div class="role-name">Khách hàng</div>
+        <div class="role-desc">Mua hàng, theo dõi đơn, đánh giá, yêu thích — Vào /admin nhận lỗi 403</div>
+      </div>
+    </div>
+    <div class="card" style="max-width: 900px; width: 100%; background: #fff7ed; border: 1px solid #fed7aa;">
+      <div style="display:flex; gap:12px; align-items:flex-start;">
+        <div style="font-size:22px;">⚠️</div>
+        <div>
+          <div class="card-title" style="color:#9a3412;">Phân quyền tại server</div>
+          <div class="card-desc">Mỗi trang admin kiểm tra session role tại PHP – không chỉ ẩn menu. Tài khoản demo: <code>admin@voltshop.vn</code> / <code>nhanvien@voltshop.vn</code> / <code>khach@voltshop.vn</code></div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-num">19 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 20: QUẢN LÝ ĐƠN HÀNG ADMIN ===== -->
+  <div class="slide slide-white" id="s20">
+    <div class="slide-header-stripe"></div>
+    <div class="slide-title center">Quản lý đơn hàng (admin/orders.php)</div>
+    <div class="accent-line center"></div>
+    <div class="two-col" style="max-width: 1000px;">
+      <div>
+        <ul class="feat-list">
+          <li>Lọc đơn theo trạng thái, tìm kiếm theo mã/tên/SĐT</li>
+          <li>Xử lý đơn theo <strong>luồng trạng thái</strong>: Chờ → Xác nhận → Giao → Hoàn thành</li>
+          <li>Đánh dấu <strong>đã thu tiền</strong> (COD/chuyển khoản)</li>
+          <li>Xem lịch sử xử lý đơn theo dòng thời gian</li>
+          <li>In đơn hàng trực tiếp từ trình duyệt</li>
+          <li>Xóa đơn: <strong>chỉ Admin</strong> được phép</li>
+        </ul>
+        <div style="margin-top:16px; display:flex; gap:8px; flex-wrap:wrap;">
+          <span class="badge badge-orange" style="padding:6px 12px; font-size:12px;">⏳ Chờ xác nhận</span>
+          <span class="badge badge-blue" style="padding:6px 12px; font-size:12px;">✅ Đã xác nhận</span>
+          <span class="badge badge-purple" style="padding:6px 12px; font-size:12px;">🚚 Đang giao</span>
+          <span class="badge badge-green" style="padding:6px 12px; font-size:12px;">🎉 Hoàn thành</span>
+          <span class="badge" style="background:#fee2e2; color:#991b1b; padding:6px 12px; font-size:12px;">❌ Đã hủy</span>
+        </div>
+      </div>
+      <div>
+        <table class="data-table" style="font-size:12px;">
+          <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Tổng tiền</th><th>Trạng thái</th></tr></thead>
+          <tbody>
+            <tr><td>#VS001</td><td>Nguyễn Văn A</td><td>12,990,000đ</td><td><span class="badge badge-orange">Chờ</span></td></tr>
+            <tr><td>#VS002</td><td>Trần Thị B</td><td>8,490,000đ</td><td><span class="badge badge-blue">Xác nhận</span></td></tr>
+            <tr><td>#VS003</td><td>Lê Văn C</td><td>3,290,000đ</td><td><span class="badge badge-purple">Đang giao</span></td></tr>
+            <tr><td>#VS004</td><td>Phạm Thị D</td><td>31,990,000đ</td><td><span class="badge badge-green">Hoàn thành</span></td></tr>
+            <tr><td>#VS005</td><td>Hoàng Văn E</td><td>5,790,000đ</td><td><span class="badge" style="background:#fee2e2;color:#991b1b;">Hủy</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="slide-num">20 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 21: SECTION - CSDL ===== -->
+  <div class="slide slide-section" id="s21">
+    <div class="deco-circle deco-circle-1"></div>
+    <div class="section-number">04</div>
+    <div class="section-title">Cơ sở dữ liệu</div>
+    <div class="section-desc">17 bảng được thiết kế cẩn thận với quan hệ rõ ràng, tối ưu truy vấn và hỗ trợ transaction</div>
+    <div class="deco-line"></div>
+    <div class="slide-num">21 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 22: SƠ ĐỒ ERD ===== -->
+  <div class="slide slide-light" id="s22">
+    <div class="slide-header-stripe"></div>
+    <div class="slide-title center">Sơ đồ quan hệ CSDL (ERD)</div>
+    <div class="accent-line center"></div>
+    <div class="img-frame" style="max-width: 900px;">
+      <img src="C:/Users/Windows/.gemini/antigravity/brain/af1aa03b-ad1a-4844-be54-0df3efb41c9d/voltshop_erd_1794966788817.jpg" alt="Entity Relationship Diagram" />
+    </div>
+    <div class="text-sm mt-4" style="text-align:center;">File gốc: <code>docs/erd.png</code> · 17 bảng · MySQL / MariaDB</div>
+    <div class="slide-num">22 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 23: CÁC BẢNG CHÍNH ===== -->
+  <div class="slide slide-white" id="s23">
+    <div class="slide-header-stripe"></div>
+    <div class="slide-title center">Các bảng CSDL chính</div>
+    <div class="accent-line center"></div>
+    <table class="data-table" style="max-width: 1000px; width: 100%; font-size: 12px;">
+      <thead><tr><th>Bảng</th><th>Vai trò</th></tr></thead>
+      <tbody>
+        <tr><td><code>users</code></td><td>Tài khoản, vai trò admin/staff/customer, trạng thái khóa</td></tr>
+        <tr><td><code>categories</code>, <code>brands</code></td><td>Danh mục (biểu tượng), thương hiệu (logo, màu) – không xóa khi còn sản phẩm</td></tr>
+        <tr><td><code>products</code></td><td>Sản phẩm; price/sale_price/stock/sold tổng hợp từ biến thể để lọc nhanh</td></tr>
+        <tr><td><code>product_variants</code></td><td>Biến thể phiên bản × màu – giá, giá KM, tồn kho, đã bán riêng</td></tr>
+        <tr><td><code>product_images</code>, <code>product_specs</code></td><td>Nhiều ảnh / sản phẩm; thông số theo nhóm (dùng cho so sánh)</td></tr>
+        <tr><td><code>flash_sales</code>, <code>flash_sale_items</code></td><td>Chương trình Flash Sale (khung giờ lặp) và sản phẩm: % giảm, số suất, đã bán</td></tr>
+        <tr><td><code>coupons</code></td><td>Mã giảm giá: loại %, số tiền, giảm tối đa, đơn tối thiểu, số lượt, hạn</td></tr>
+        <tr><td><code>orders</code>, <code>order_items</code></td><td>Đơn hàng + dòng hàng – lưu tên, phiên bản, giá tại thời điểm mua</td></tr>
+        <tr><td><code>order_histories</code></td><td>Lịch sử trạng thái đơn → dòng thời gian theo dõi</td></tr>
+        <tr><td><code>reviews</code>, <code>wishlists</code></td><td>Đánh giá 1–5 sao (mỗi người 1 lần/sản phẩm), danh sách yêu thích</td></tr>
+        <tr><td><code>posts</code>, <code>contacts</code></td><td>Tin công nghệ (nháp/đăng), liên hệ &amp; đăng ký nhận tin</td></tr>
+      </tbody>
+    </table>
+    <div class="slide-num">23 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 24: CÁCH TÍNH GIÁ ===== -->
+  <div class="slide slide-light" id="s24">
+    <div class="slide-header-stripe"></div>
+    <div class="slide-title center">Cơ chế tính giá sản phẩm</div>
+    <div class="accent-line center"></div>
+    <div style="max-width: 800px; width: 100%;">
+      <div style="display:flex; flex-direction:column; gap:0; align-items:stretch;">
+        <div style="background: white; border-radius: 16px 16px 0 0; padding: 20px 24px; border: 2px solid #e2e8f0; display:flex; align-items:center; gap:16px;">
+          <div style="width:40px;height:40px;border-radius:50%;background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">1️⃣</div>
+          <div><div class="card-title">Giá gốc biến thể</div><div class="card-desc">price của product_variants (phiên bản + màu cụ thể)</div></div>
+          <div style="margin-left:auto;font-family:'Chakra Petch',monospace;color:#94a3b8;">price</div>
+        </div>
+        <div style="text-align:center;padding:8px;color:#94a3b8;font-size:20px;">↓ Nếu có khuyến mãi</div>
+        <div style="background: #eff6ff; padding: 20px 24px; border: 2px solid #bfdbfe; display:flex; align-items:center; gap:16px;">
+          <div style="width:40px;height:40px;border-radius:50%;background:#bfdbfe;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">2️⃣</div>
+          <div><div class="card-title">Giá khuyến mãi biến thể</div><div class="card-desc">sale_price &lt; price → áp dụng giảm giá sản phẩm</div></div>
+          <div style="margin-left:auto;font-family:'Chakra Petch',monospace;color:#1d4ed8;">sale_price</div>
+        </div>
+        <div style="text-align:center;padding:8px;color:#94a3b8;font-size:20px;">↓ Nếu thuộc Flash Sale đang diễn ra &amp; còn suất</div>
+        <div style="background: linear-gradient(135deg,#fef3c7,#fde68a); padding: 20px 24px; border-radius: 0 0 16px 16px; border: 2px solid #f59e0b; border-top:none; display:flex; align-items:center; gap:16px;">
+          <div style="width:40px;height:40px;border-radius:50%;background:#f59e0b;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">⚡</div>
+          <div><div class="card-title" style="color:#92400e;">Giá Flash Sale</div><div class="card-desc" style="color:#78350f;">giá hiện tại × (100% − % giảm), làm tròn xuống nghìn</div></div>
+          <div style="margin-left:auto;font-family:'Chakra Petch',monospace;color:#b45309;">flash_price</div>
+        </div>
+      </div>
+      <div class="card mt-4" style="background: #f0fdf4; border: 1px solid #bbf7d0;">
+        <div style="display:flex;gap:10px;align-items:center;"><span style="font-size:18px;">🔒</span><div class="card-desc" style="color:#14532d;"><strong>Giá luôn tính lại tại server</strong> – không tin dữ liệu giá do trình duyệt gửi lên</div></div>
+      </div>
+    </div>
+    <div class="slide-num">24 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 25: SECTION - BẢO MẬT ===== -->
+  <div class="slide slide-section" id="s25">
+    <div class="deco-circle deco-circle-1"></div>
+    <div class="section-number">05</div>
+    <div class="section-title">Bảo mật<br>&amp; An toàn</div>
+    <div class="section-desc">8 lớp bảo mật được áp dụng toàn hệ thống từ database đến session management</div>
+    <div class="deco-line"></div>
+    <div class="slide-num">25 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 26: BẢO MẬT ===== -->
+  <div class="slide slide-light" id="s26">
+    <div class="slide-header-stripe"></div>
+    <div class="two-col" style="max-width: 1000px;">
+      <div>
+        <div class="slide-title">Bảo mật hệ thống</div>
+        <div class="accent-line"></div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="sec-item">
+            <div class="sec-icon">🛡️</div>
+            <div><div class="sec-title">SQL Injection Prevention</div><div class="sec-desc">Mọi truy vấn dùng PDO prepared statement. Tham số sắp xếp từ danh sách cho phép.</div></div>
+          </div>
+          <div class="sec-item">
+            <div class="sec-icon">🔒</div>
+            <div><div class="sec-title">XSS Protection</div><div class="sec-desc">In dữ liệu qua <code>e()</code> (htmlspecialchars). Editor lọc thẻ nguy hiểm bằng <code>sanitize_html()</code>.</div></div>
+          </div>
+          <div class="sec-item">
+            <div class="sec-icon">🎫</div>
+            <div><div class="sec-title">CSRF Token</div><div class="sec-desc">Mọi form POST và AJAX có token, kiểm tra bằng <code>verify_csrf()</code>. Đăng xuất cũng cần token.</div></div>
+          </div>
+          <div class="sec-item">
+            <div class="sec-icon">🔑</div>
+            <div><div class="sec-title">Password Hashing</div><div class="sec-desc"><code>password_hash()</code> bcrypt / <code>password_verify()</code>. Khóa 60 giây sau 5 lần đăng nhập sai.</div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="img-frame" style="margin-bottom: 16px;">
+          <img src="C:/Users/Windows/.gemini/antigravity/brain/af1aa03b-ad1a-4844-be54-0df3efb41c9d/voltshop_security_1794966844125.jpg" alt="Security Features" />
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="sec-item" style="border-left-color: #059669;">
+            <div class="sec-icon">🍪</div>
+            <div><div class="sec-title">Session Security</div><div class="sec-desc">HttpOnly + SameSite=Lax. Đổi session ID khi đăng nhập/đổi mật khẩu.</div></div>
+          </div>
+          <div class="sec-item" style="border-left-color: #7c3aed;">
+            <div class="sec-icon">📁</div>
+            <div><div class="sec-title">Upload Security</div><div class="sec-desc">Kiểm tra loại ảnh thật bằng nội dung file. .htaccess chặn PHP trong uploads/.</div></div>
+          </div>
+          <div class="sec-item" style="border-left-color: #ea580c;">
+            <div class="sec-icon">🔐</div>
+            <div><div class="sec-title">Transaction Lock</div><div class="sec-desc">Đặt hàng trong transaction với SELECT … FOR UPDATE để tránh race condition.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-num">26 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 27: KIỂM THỬ TỰ ĐỘNG ===== -->
+  <div class="slide slide-white" id="s27">
+    <div class="slide-header-stripe"></div>
+    <div class="slide-title center">Kiểm thử tự động – 107 test case</div>
+    <div class="accent-line center"></div>
+    <div style="max-width: 1000px; width: 100%;">
+      <div class="stat-row" style="margin-bottom: 20px;">
+        <div class="stat-box" style="background: linear-gradient(135deg,#059669,#047857);">
+          <div class="stat-num">107</div>
+          <div class="stat-label">Test Cases</div>
+        </div>
+        <div class="stat-box" style="background: linear-gradient(135deg,#059669,#047857);">
+          <div class="stat-num">107</div>
+          <div class="stat-label">PASS ✅</div>
+        </div>
+        <div class="stat-box" style="background: linear-gradient(135deg,#ef4444,#dc2626);">
+          <div class="stat-num">0</div>
+          <div class="stat-label">FAIL ❌</div>
+        </div>
+      </div>
+      <div class="bar-chart">
+        <div class="bar-row"><div class="bar-label">Chức năng mua hàng</div><div class="bar-track"><div class="bar-fill" style="width:85%"></div></div><div class="bar-val">30</div></div>
+        <div class="bar-row"><div class="bar-label">Admin CRUD</div><div class="bar-track"><div class="bar-fill" style="width:70%"></div></div><div class="bar-val">25</div></div>
+        <div class="bar-row"><div class="bar-label">Bảo mật &amp; Phân quyền</div><div class="bar-track"><div class="bar-fill" style="width:50%"></div></div><div class="bar-val">18</div></div>
+        <div class="bar-row"><div class="bar-label">Xử lý đơn hàng</div><div class="bar-track"><div class="bar-fill" style="width:40%"></div></div><div class="bar-val">14</div></div>
+        <div class="bar-row"><div class="bar-label">Giao diện responsive</div><div class="bar-track"><div class="bar-fill" style="width:30%"></div></div><div class="bar-val">10</div></div>
+        <div class="bar-row"><div class="bar-label">Khác (blog, liên hệ…)</div><div class="bar-track"><div class="bar-fill" style="width:28%"></div></div><div class="bar-val">10</div></div>
+      </div>
+      <div class="card mt-4" style="background: #f0fdf4; border: 1px solid #bbf7d0;">
+        <div style="font-size:13px; color:#14532d;"><strong>Công cụ:</strong> Playwright + PyMySQL + Pillow · <strong>Chạy:</strong> <code>python tests/e2e_test.py</code> · Đạt với MySQL 8 strict mode</div>
+      </div>
+    </div>
+    <div class="slide-num">27 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 28: DEPLOY & CÀI ĐẶT ===== -->
+  <div class="slide slide-light" id="s28">
+    <div class="slide-header-stripe"></div>
+    <div class="slide-title center">Hướng dẫn cài đặt &amp; Deploy</div>
+    <div class="accent-line center"></div>
+    <div class="two-col" style="max-width: 1000px;">
+      <div>
+        <div class="card-title" style="margin-bottom: 12px;">💻 Chạy local (XAMPP)</div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-left"><div class="timeline-dot"></div><div class="timeline-line"></div></div>
+            <div class="timeline-content"><div class="timeline-title">Cài XAMPP, bật Apache + MySQL</div></div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-left"><div class="timeline-dot"></div><div class="timeline-line"></div></div>
+            <div class="timeline-content"><div class="timeline-title">Copy thư mục vào htdocs/voltshop</div></div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-left"><div class="timeline-dot"></div><div class="timeline-line"></div></div>
+            <div class="timeline-content"><div class="timeline-title">Tạo DB "voltshop" → Import voltshop.sql</div></div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-left"><div class="timeline-dot"></div></div>
+            <div class="timeline-content"><div class="timeline-title">Mở localhost/voltshop/ 🎉</div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card-title" style="margin-bottom: 12px;">🌐 Deploy hosting (InfinityFree)</div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-left"><div class="timeline-dot" style="background:#059669;"></div><div class="timeline-line"></div></div>
+            <div class="timeline-content"><div class="timeline-title">Đăng ký InfinityFree.com</div></div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-left"><div class="timeline-dot" style="background:#059669;"></div><div class="timeline-line"></div></div>
+            <div class="timeline-content"><div class="timeline-title">Tạo MySQL DB → Import voltshop.sql</div></div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-left"><div class="timeline-dot" style="background:#059669;"></div><div class="timeline-line"></div></div>
+            <div class="timeline-content"><div class="timeline-title">Sửa config/config.php (DB host/user/pass)</div></div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-left"><div class="timeline-dot" style="background:#059669;"></div></div>
+            <div class="timeline-content"><div class="timeline-title">Upload toàn bộ lên htdocs qua File Manager</div></div>
+          </div>
+        </div>
+        <div class="card mt-4" style="background:#f0fdf4; border:1px solid #bbf7d0; padding: 12px 16px;">
+          <div style="font-size:12px; color:#14532d; font-family:monospace;">define('DB_HOST', 'localhost');<br>define('DB_NAME', 'voltshop');<br>define('DB_USER', 'root');<br>define('DB_PASS', '');</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-num">28 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 29: KẾT QUẢ ĐẠT ĐƯỢC ===== -->
+  <div class="slide slide-white" id="s29">
+    <div class="slide-header-stripe"></div>
+    <div class="slide-title center">Kết quả đạt được</div>
+    <div class="accent-line center"></div>
+    <div class="cards-grid" style="grid-template-columns: repeat(3,1fr); max-width: 1000px; margin-bottom: 20px;">
+      <div class="card text-center" style="border-top: 3px solid #0057ff;">
+        <div class="card-num">100%</div>
+        <div class="card-num-label">Chức năng hoạt động</div>
+        <div class="card-desc" style="margin-top:8px;">Toàn bộ luồng mua hàng từ đầu đến cuối</div>
+      </div>
+      <div class="card text-center" style="border-top: 3px solid #059669;">
+        <div class="card-num">107</div>
+        <div class="card-num-label">Test cases PASS</div>
+        <div class="card-desc" style="margin-top:8px;">Playwright E2E tự động, 0 test fail</div>
+      </div>
+      <div class="card text-center" style="border-top: 3px solid #7c3aed;">
+        <div class="card-num">8+</div>
+        <div class="card-num-label">Lớp bảo mật</div>
+        <div class="card-desc" style="margin-top:8px;">SQL Injection, XSS, CSRF, bcrypt…</div>
+      </div>
+    </div>
+    <div class="card" style="max-width: 1000px; width: 100%; background: linear-gradient(135deg, #eff6ff, #dbeafe);">
+      <div class="card-title" style="color: #1e40af; margin-bottom: 12px;">🏆 Điểm nổi bật của dự án</div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <div style="display:flex;gap:8px;align-items:center;font-size:13px;color:#1e3a8a;"><span>⚡</span> Flash Sale real-time với transaction lock</div>
+        <div style="display:flex;gap:8px;align-items:center;font-size:13px;color:#1e3a8a;"><span>🔀</span> Biến thể sản phẩm (phiên bản × màu)</div>
+        <div style="display:flex;gap:8px;align-items:center;font-size:13px;color:#1e3a8a;"><span>💳</span> Bảng tính trả góp 0% tương tác</div>
+        <div style="display:flex;gap:8px;align-items:center;font-size:13px;color:#1e3a8a;"><span>⚖️</span> So sánh tối đa 3 sản phẩm</div>
+        <div style="display:flex;gap:8px;align-items:center;font-size:13px;color:#1e3a8a;"><span>🏅</span> Hệ thống hạng thành viên Bạc/Vàng/Kim cương</div>
+        <div style="display:flex;gap:8px;align-items:center;font-size:13px;color:#1e3a8a;"><span>📱</span> Responsive hoàn toàn trên mọi thiết bị</div>
+      </div>
+    </div>
+    <div class="slide-num">29 / 30</div>
+  </div>
+
+  <!-- ===== SLIDE 30: CẢM ƠN + Q&A ===== -->
+  <div class="slide slide-cover" id="s30">
+    <div class="deco-circle deco-circle-1"></div>
+    <div class="deco-circle deco-circle-2"></div>
+    <div class="ty-title">Cảm ơn!</div>
+    <div class="ty-sub">Xin trân trọng cảm ơn thầy/cô và các bạn đã lắng nghe</div>
+    <div class="qa-box" style="margin-top: 32px;">
+      <div class="qa-mark">?</div>
+      <div class="qa-text">Q &amp; A</div>
+      <div style="font-size:14px; color:rgba(255,255,255,0.6); margin-top:12px;">Chúng em sẵn sàng trả lời mọi câu hỏi</div>
+    </div>
+    <div style="margin-top: 32px; display:flex; gap:16px; flex-wrap:wrap; justify-content:center;">
+      <span class="tag tag-blue">🌐 VoltShop</span>
+      <span class="tag tag-blue">🐘 PHP + MySQL</span>
+      <span class="tag tag-blue">🛡️ 107 Tests PASS</span>
+      <span class="tag tag-blue">📱 Responsive</span>
+    </div>
+    <div class="slide-num">30 / 30</div>
+    <div class="deco-line"></div>
+  </div>
+
+</div>
+
+<!-- Navigation -->
+<nav id="nav">
+  <button class="nav-btn" id="prevBtn" onclick="go(-1)" disabled>&#8249;</button>
+  <span id="slide-counter">1 / 30</span>
+  <button class="nav-btn" id="nextBtn" onclick="go(1)">&#8250;</button>
+</nav>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  let cur = 0;
+
+  function go(dir) {
+    const next = cur + dir;
+    if (next < 0 || next >= total) return;
+    slides[cur].classList.remove('active');
+    slides[cur].classList.add(dir > 0 ? 'prev' : '');
+    setTimeout(() => { slides[cur].classList.remove('prev'); }, 600);
+    cur = next;
+    slides[cur].classList.add('active');
+    update();
+  }
+
+  function goTo(idx) {
+    if (idx < 0 || idx >= total || idx === cur) return;
+    const dir = idx > cur ? 1 : -1;
+    slides[cur].classList.remove('active');
+    if (dir > 0) slides[cur].classList.add('prev');
+    setTimeout(() => { slides[cur].classList.remove('prev'); }, 600);
+    cur = idx;
+    slides[cur].classList.add('active');
+    update();
+  }
+
+  function update() {
+    document.getElementById('slide-counter').textContent = (cur + 1) + ' / ' + total;
+    document.getElementById('prevBtn').disabled = cur === 0;
+    document.getElementById('nextBtn').disabled = cur === total - 1;
+    document.getElementById('progress').style.width = ((cur + 1) / total * 100) + '%';
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); go(-1); }
+    if (e.key === 'Home') goTo(0);
+    if (e.key === 'End') goTo(total - 1);
+  });
+
+  // Touch swipe support
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+  });
+
+  // Hide hint after 5 seconds
+  setTimeout(() => {
+    const hint = document.getElementById('hint');
+    hint.style.transition = 'opacity 1s';
+    hint.style.opacity = '0';
+    setTimeout(() => hint.remove(), 1000);
+  }, 5000);
+
+  update();
+</script>
+</body>
+</html>

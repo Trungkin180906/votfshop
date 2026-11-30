@@ -7,7 +7,7 @@ Bài tập nhóm cuối kỳ môn **Lập trình Web**. Chủ đề: *Website b�
 - Font: **Be Vietnam Pro** (nội dung) + **Chakra Petch** (tiêu đề, giá, đồng hồ đếm ngược) – hỗ trợ đầy đủ tiếng Việt
 - Dữ liệu mẫu: **76 sản phẩm thật** của 20 hãng, **308 biến thể** (dung lượng × màu), **259 ảnh**, 169 đơn hàng trong 12 tháng, 4 khung giờ Flash Sale, 7 mã giảm giá, 12 banner, 8 bài viết
 
-> Ảnh sản phẩm và banner là **hình minh họa tự vẽ** (không dùng ảnh / logo thương hiệu), giá chỉ mang tính tham khảo.
+* Ảnh sản phẩm và banner là **hình minh họa tự vẽ** (không dùng ảnh / logo thương hiệu), giá chỉ mang tính tham khảo.
 
 ---
 
